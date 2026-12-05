@@ -1,4 +1,4 @@
-FROM geonetwork:3.12.3-postgres
+FROM geonetwork:3.12.4-postgres
 
 # Greek translations are added here
 COPY catalog/locales/el* /usr/local/tomcat/webapps/geonetwork/catalog/locales/

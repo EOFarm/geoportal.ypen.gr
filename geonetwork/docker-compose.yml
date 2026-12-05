@@ -1,6 +1,6 @@
 services:
   geonetwork:
-    image: geonetwork-el:3.12.4-postgres
+    image: geonetwork-el:3.12.12-postgres
     build:
       context: ./geonetwork
       dockerfile: Dockerfile

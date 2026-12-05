@@ -1,0 +1,16 @@
+services:
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.22.6
+    container_name: geoserver
+    ports:
+      - "8080:8080"
+    environment:
+      INSTALL_EXTENSIONS: "true"
+      STABLE_EXTENSIONS: "app-schema,inspire"
+      GEOSERVER_DATA_DIR: /opt/geoserver_data
+      INITIAL_MEMORY: 2G
+      MAXIMUM_MEMORY: 8G
+    volumes:
+      - ./data:/opt/geoserver_data
+      - ./extensions:/opt/additional_libs
+    restart: unless-stopped

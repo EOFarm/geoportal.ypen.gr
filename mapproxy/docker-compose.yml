@@ -1,0 +1,11 @@
+services:
+  mapproxy:
+    image: ghcr.io/mapproxy/mapproxy/mapproxy:8.1.0-nginx
+    ports:
+      - "8080:9090"
+    volumes:
+      - ./mapproxy.yaml:/mapproxy/config/mapproxy.yaml:ro
+      - ./cache_data:/mapproxy/config/cache_data
+      - ./nginx-default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+

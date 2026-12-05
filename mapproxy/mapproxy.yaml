@@ -1,0 +1,108 @@
+services:
+  demo:              # enable temporarily for testing at /tiles/demo/
+  wmts:
+  tms:
+    use_grid_names: true    # URLs use the grid name: /tms/1.0.0/<layer>/<grid>/
+    origin: 'nw'            # rows counted from the top (XYZ-style clients)
+  wms:
+    srs: ['EPSG:4326', 'EPSG:2100', 'EPSG:3857', 'EPSG:900913']
+    image_formats: ['image/jpeg', 'image/png']
+    md:
+      title: YPEN Geoportal WMS Proxy
+      abstract: Build with MapProxy
+      online_resource: http://geoportal.ypen.gr/tiles/
+      contact:
+        person: Διαχειριστής
+        position: Πάροχος πόρου
+        organization: Υπουργείο Περιβάλλοντος και Ενέργειας
+        address: Αμαλιάδος 17
+        city: Αθήνα
+        postcode: 11523
+        country: Ελλάδα
+        email: eygep.support@prv.ypeka.gr
+      access_constraints:
+        This service is intended for private and evaluation use only.
+        The data is licensed as Creative Commons Attribution-Share Alike 2.0
+        (http://creativecommons.org/licenses/by-sa/2.0/)
+      fees: 'None'
+
+layers:
+  - name: ktimatologio
+    title: EKXA Tiles
+    sources: [kae_cache]
+  - name: osm
+    title: OpenStreetMap (© OpenStreetMap contributors)
+    sources: [osm_cache]
+
+caches:
+  kae_cache:
+    sources: [kae_wms]
+    grids: [wgs84]
+    format: image/jpeg
+    request_format: image/png
+    meta_size: [3, 3]       # 3x3 tiles per source request
+    meta_buffer: 10         # -> 788 x 788 px requests
+    cache:
+      type: file
+      directory: /mapproxy/config/cache_data/ktimatologio_wgs84
+
+  osm_cache:
+    sources: [osm_tiles]
+    grids: [GLOBAL_WEBMERCATOR]   # OSM's native grid: tiles are passed through 1:1
+    format: image/png             # keep PNG: map labels and lines stay crisp
+    cache:
+      type: file
+      directory: /mapproxy/config/cache_data/osm_webmercator
+
+sources:
+  kae_wms:
+    type: wms
+    wms_opts:
+      version: 1.1.0        # keep 1.1.0: lon/lat axis order for EPSG:4326
+      featureinfo: false
+    supported_srs: ['EPSG:4326']
+    supported_formats: ['image/png']
+    concurrent_requests: 4
+    http:
+      client_timeout: 60
+    req:
+      url: http://gis.ktimanet.gr/wms/wmsopen/wmsserver.aspx?
+      layers: BASEMAP
+      format: image/png
+      exceptions: application/vnd.ogc.se_xml
+    coverage:
+      # LatLonBoundingBox from Ktimatologio's GetCapabilities
+      bbox: [19.153, 32.4, 31.962, 41.625]
+      srs: 'EPSG:4326'
+
+  osm_tiles:
+    type: tile
+    url: https://tile.openstreetmap.org/%(z)s/%(x)s/%(y)s.png
+    grid: GLOBAL_WEBMERCATOR
+    concurrent_requests: 2  # OSM tile policy: keep parallel downloads low
+    http:
+      client_timeout: 30
+      headers:
+        # Required by the OSM tile usage policy: identify the application
+        User-Agent: 'YPEN Geoportal MapProxy (geoportal.ypen.gr; eygep.support@prv.ypeka.gr)'
+    # Optional: only fetch OSM tiles around Greece
+    # coverage:
+    #   bbox: [19.0, 34.5, 30.0, 42.0]
+    #   srs: 'EPSG:4326'
+
+grids:
+  wgs84:
+    srs: 'EPSG:4326'
+    bbox: [-180, -90, 180, 90]
+    origin: 'ul'            # top-left, as WMTS clients expect
+    tile_size: [256, 256]
+    min_res: 0.703125       # level 0: 2 x 1 tiles (TMS global-geodetic layout)
+    num_levels: 20          # level 19 ~ 0.15 m/px (N-S) in Greece
+
+globals:
+  cache:
+    base_dir: '/mapproxy/config/cache_data'
+    lock_dir: '/mapproxy/config/cache_data/locks'
+  image:
+    resampling_method: bicubic
+    jpeg_quality: 95

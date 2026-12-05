@@ -1,0 +1,54 @@
+services:
+  geonetwork:
+    image: geonetwork:3.12.3-postgres
+    container_name: geonetwork
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      POSTGRES_DB_HOST: database
+      POSTGRES_DB_PORT: 5432
+      POSTGRES_DB_NAME: ${POSTGRES_DB}
+      POSTGRES_DB_USERNAME: ${POSTGRES_USER}
+      POSTGRES_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+      DATA_DIR: /catalogue-data/data
+    volumes:
+      - gn-data:/catalogue-data
+    networks:
+      - geonetwork-net
+
+  database:
+    image: postgis/postgis:14-3.3
+    container_name: geonetwork-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - geonetwork-net
+    # ports:
+    #   - "5433:5432"
+
+volumes:
+  gn-data:
+  pgdata:
+
+networks:
+  geonetwork-net:
+    driver: bridge

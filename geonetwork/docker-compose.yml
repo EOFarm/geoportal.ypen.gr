@@ -17,7 +17,7 @@ services:
       TZ: ${TZ}
       DATA_DIR: /catalogue-data/data
     volumes:
-      - gn-data:/catalogue-data
+      - ./data:/catalogue-data/data
     networks:
       - geonetwork-net
 
@@ -32,7 +32,6 @@ services:
       TZ: ${TZ}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -46,7 +45,6 @@ services:
     #   - "5433:5432"
 
 volumes:
-  gn-data:
   pgdata:
 
 networks:

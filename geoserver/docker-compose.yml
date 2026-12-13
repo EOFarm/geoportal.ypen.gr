@@ -12,7 +12,21 @@ services:
       MAXIMUM_MEMORY: 8G
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+    labels:
+      - "autoheal=true"
     volumes:
       - ./data:/opt/geoserver_data
       - ./extensions:/opt/additional_libs
     restart: unless-stopped
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: autoheal
+    restart: always
+    environment:
+      #AUTOHEAL_CONTAINER_LABEL: all
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: 10
+      AUTOHEAL_START_PERIOD: 30
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

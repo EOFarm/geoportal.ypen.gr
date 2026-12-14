@@ -7,6 +7,7 @@ GEONETWORK_DB_PASSWORD=CHANGE_TO_A_LONG_RANDOM_PASSWORD
 
 # Use postgres-postgis if PostGIS is installed
 GEONETWORK_DB_TYPE=postgres-postgis
+TZ=Europe/Athens
 
 # Elasticsearch JVM heap
 ES_HEAP_SIZE=4g

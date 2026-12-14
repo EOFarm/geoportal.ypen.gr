@@ -4,16 +4,16 @@ services:
     container_name: geonetwork-postgis
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${GEONETWORK_DB_NAME}
-      POSTGRES_USER: ${GEONETWORK_DB_USERNAME}
-      POSTGRES_PASSWORD: ${GEONETWORK_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       TZ: ${TZ}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready -U "$$GEONETWORK_DB_USERNAME" -d "$$GEONETWORK_DB_NAME"
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
       interval: 10s
       timeout: 5s
       retries: 10
@@ -77,11 +77,11 @@ services:
         -Des.url=http://elasticsearch:9200
       # PostgreSQL configuration
       GEONETWORK_DB_TYPE: ${GEONETWORK_DB_TYPE}
-      GEONETWORK_DB_HOST: ${GEONETWORK_DB_HOST}
-      GEONETWORK_DB_PORT: ${GEONETWORK_DB_PORT}
-      GEONETWORK_DB_NAME: ${GEONETWORK_DB_NAME}
-      GEONETWORK_DB_USERNAME: ${GEONETWORK_DB_USERNAME}
-      GEONETWORK_DB_PASSWORD: ${GEONETWORK_DB_PASSWORD}
+      GEONETWORK_DB_HOST: ${POSTGRES_HOST}
+      GEONETWORK_DB_PORT: ${POSTGRES_PORT}
+      GEONETWORK_DB_NAME: ${POSTGRES_DB}
+      GEONETWORK_DB_USERNAME: ${POSTGRES_USER}
+      GEONETWORK_DB_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - geonetwork_data:/catalogue-data
     healthcheck:
